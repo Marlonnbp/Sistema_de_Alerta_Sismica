@@ -921,7 +921,7 @@
       z.ver.querySelector("span").textContent = `Ver Nodos (${a.total})`;
     } else {
       detalle = a.validas
-        ? `<span class="ok">Modelo de enlace y atenuación entrenado</span> · ${a.validas} muestras${errores ? ` · <span class="mal">${errores} con error</span>` : ""}`
+        ? `<span class="ok">Modelo de costo de enlaces entrenado</span> · ${a.validas} muestras${errores ? ` · <span class="mal">${errores} con error</span>` : ""}`
         : `<span class="mal">No se pudo entrenar el modelo</span> · revise las alertas`;
     }
     cont.innerHTML = `<div class="zona-archivo">${esc(a.nombre)}</div><div class="zona-detalle">${detalle}</div>`;
@@ -974,7 +974,7 @@
     z.zona.addEventListener("drop", e => procesarArchivo(tipo, e.dataTransfer.files[0]));
     z.zona.addEventListener("click", e => {
       const b = e.target.closest("[data-ejemplo]");
-      if (b) { e.stopPropagation(); procesarArchivo(tipo, new File([EJEMPLOS[tipo]()], tipo === "nodos" ? "nodos_red_nacional_2025.csv" : "dataset_telemetria_historica_v2.csv", { type: "text/csv" })); }
+      if (b) { e.stopPropagation(); procesarArchivo(tipo, new File([EJEMPLOS[tipo]()], tipo === "nodos" ? "sensores_sismicos_peru.csv" : "entrenamiento_enlaces.csv", { type: "text/csv" })); }
     });
   });
 
