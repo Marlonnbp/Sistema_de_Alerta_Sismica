@@ -98,6 +98,17 @@ class TablaHash:
             for entrada in cubeta:
                 yield entrada.clave
 
+    def __getitem__(self, clave):
+        """Permite tabla[clave]. Lanza KeyError si la clave no existe."""
+        entrada = self._buscar_entrada(clave)
+        if entrada is None:
+            raise KeyError(clave)
+        return entrada.sensor
+
+    def __setitem__(self, clave, valor):
+        """Permite tabla[clave] = valor."""
+        self.insertar(clave, valor)
+
     def __len__(self):
         return self._tamano
 

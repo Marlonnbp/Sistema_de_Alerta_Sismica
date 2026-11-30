@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GeoRed Perú · Selección de Modelo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --rojo: #dc2626;
+      --rojo-oscuro: #b91c1c;
+      --rojo-suave: #fde8e8;
+      --rojo-borde: #f3b4b4;
+      --tinta: #111827;
+      --texto: #4b5563;
+      --gris: #6b7280;
+      --gris-claro: #9ca3af;
+      --pizarra: #475569;
+      --borde: #eceef3;
+      --campo: #f4f5f9;
+      --verde: #059669;
+      --verde-suave: #dcfce7;
+      --ambar: #92400e;
+      --ambar-suave: #fef3c7;
+      --ambar-borde: #fcd34d;
+      --azul: #60a5fa;
+      --mono: "JetBrains Mono", ui-monospace, monospace;
+      --sans: "Space Grotesk", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--sans); color: var(--tinta); background: #fff; min-height: 100vh; display: flex; flex-direction: column; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+
+    /* ---------- HEADER ---------- */
+    .header { position: sticky; top: 0; z-index: 40; background: rgba(255,255,255,.95); backdrop-filter: blur(10px); border-bottom: 1px solid var(--borde); }
+    .header-in { max-width: 1580px; margin: 0 auto; padding: 0 20px; height: 80px; display: flex; align-items: center; justify-content: space-between; }
+    .logo { font-size: 22px; font-weight: 600; color: var(--rojo); text-decoration: none; }
+    .usuario-wrap { position: relative; }
+    .usuario { display: flex; align-items: center; gap: 14px; background: none; border: 0; text-align: right; }
+    .usuario-nombre { font-size: 17px; font-weight: 500; }
+    .usuario-rol { font-family: var(--mono); font-size: 12.5px; letter-spacing: .1em; color: var(--gris); }
+    .avatar { width: 46px; height: 46px; border-radius: 50%; background: var(--rojo); display: grid; place-items: center; color: #fff; box-shadow: 0 0 0 3px #fde2e2; }
+    .menu-usuario { position: absolute; right: 0; top: calc(100% + 10px); background: #fff; border: 1px solid var(--borde); border-radius: 10px; box-shadow: 0 16px 40px rgba(0,0,0,.12); min-width: 220px; padding: 8px; display: none; }
+    .menu-usuario.abierto { display: block; }
+    .menu-usuario .info { padding: 8px 10px 10px; border-bottom: 1px solid var(--borde); margin-bottom: 6px; font-size: 13px; color: var(--gris); word-break: break-all; }
+    .menu-usuario button { width: 100%; text-align: left; background: none; border: 0; padding: 10px; border-radius: 6px; display: flex; gap: 10px; align-items: center; font-weight: 500; }
+    .menu-usuario button:hover { background: var(--campo); }
+    .menu-usuario button.peligro { color: var(--rojo); }
+    .menu-usuario button.peligro:hover { background: var(--rojo-suave); }
+
+    /* ---------- CONTENIDO ---------- */
+    main { flex: 1; width: 100%; max-width: 1580px; margin: 0 auto; padding: 38px 20px 50px; }
+    .panel { background: #fff; border: 1px solid #f3f4f7; border-radius: 12px; box-shadow: 0 6px 24px rgba(17,24,39,.045); padding: 22px 26px; }
+
+    .fase { display: flex; align-items: center; gap: 16px; justify-content: space-between; flex-wrap: wrap; margin-bottom: 34px; }
+    .fase-izq { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .badge-fase { background: var(--rojo); color: #fff; font-family: var(--mono); font-weight: 700; font-size: 15px; letter-spacing: .08em; padding: 5px 12px; border-radius: 3px; }
+    .sep { width: 1px; height: 22px; background: #d1d5db; }
+    .fase h1 { font-size: 25px; font-weight: 600; letter-spacing: -.01em; }
+    .chip { display: inline-flex; align-items: center; gap: 10px; background: #f8f9fc; border: 1px solid var(--borde); border-radius: 6px; padding: 8px 14px; font-family: var(--mono); font-size: 14px; color: var(--gris); }
+    .chip b { color: var(--tinta); font-weight: 600; }
+    .volver { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--gris); text-decoration: none; margin-left: 4px; }
+    .volver:hover { color: var(--rojo); }
+
+    /* Estado de decisión */
+    .decision { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-bottom: 18px; }
+    .decision-izq { display: flex; align-items: center; gap: 18px; }
+    .decision-ic { width: 56px; height: 56px; border-radius: 8px; background: #fff5f5; border: 1px solid #fde2e2; display: grid; place-items: center; color: var(--rojo); flex: none; }
+    .decision-ic.vacio { color: var(--gris-claro); background: var(--campo); border-color: var(--borde); }
+    .decision-ic .spinner { border-color: rgba(220,38,38,.2); border-top-color: var(--rojo); }
+    .decision-etq { font-family: var(--mono); font-size: 13px; letter-spacing: .12em; color: var(--gris); margin-bottom: 4px; }
+    .decision-txt { font-size: 23px; font-weight: 600; }
+    .decision-txt em { font-style: normal; color: var(--rojo); }
+    .decision-txt .ninguno { color: var(--gris-claro); font-weight: 500; }
+    .decision-der { display: flex; gap: 14px; flex-wrap: wrap; }
+
+    .btn { height: 56px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; gap: 12px; padding: 0 30px; font-weight: 600; font-size: 18px; border: 0; transition: background .15s, opacity .2s, box-shadow .2s, transform .05s; white-space: nowrap; }
+    .btn:active:not(:disabled) { transform: translateY(1px); }
+    .btn:disabled { cursor: not-allowed; }
+    .btn-borde { background: #fff; border: 1px solid #e5e7eb; font-family: var(--mono); font-weight: 500; font-size: 15px; letter-spacing: .1em; padding: 0 20px; }
+    .btn-borde:hover:not(:disabled) { border-color: var(--rojo-borde); color: var(--rojo); }
+    .btn-borde:disabled { opacity: .45; }
+    .btn-rojo { background: var(--rojo); color: #fff; box-shadow: 0 10px 22px rgba(220,38,38,.28); }
+    .btn-rojo:hover:not(:disabled) { background: var(--rojo-oscuro); }
+    .btn-rojo:disabled { background: #e5e7eb; color: #9ca3af; box-shadow: none; }
+    .btn-rojo.listo { animation: pulso 1.2s ease 1; }
+    @keyframes pulso { 0% { box-shadow: 0 0 0 0 rgba(220,38,38,.55); } 100% { box-shadow: 0 0 0 18px rgba(220,38,38,0), 0 10px 22px rgba(220,38,38,.28); } }
+
+    .spinner { width: 20px; height: 20px; border: 2.5px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 50%; animation: giro .7s linear infinite; }
+    @keyframes giro { to { transform: rotate(360deg); } }
+
+    /* Avisos */
+    .aviso { display: none; gap: 14px; align-items: flex-start; border-radius: 10px; padding: 16px 20px; margin-bottom: 18px; line-height: 1.5; font-size: 15px; animation: bajar .25s ease; }
+    .aviso.visible { display: flex; }
+    @keyframes bajar { from { transform: translateY(-6px); opacity: 0; } }
+    .aviso svg { flex: none; margin-top: 2px; }
+    .aviso b { display: block; font-weight: 600; margin-bottom: 2px; }
+    .aviso.ambar { background: var(--ambar-suave); border: 1px solid var(--ambar-borde); color: var(--ambar); }
+    .aviso.rojo { background: var(--rojo-suave); border: 1px solid var(--rojo-borde); color: var(--rojo-oscuro); }
+    .aviso .cerrar-aviso { margin-left: auto; background: none; border: 0; opacity: .6; padding: 2px; }
+    .aviso .cerrar-aviso:hover { opacity: 1; }
+
+    /* ---------- TARJETAS DE MODELO ---------- */
+    .modelos { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 30px; }
+    .modelo { position: relative; background: #fff; border: 1.5px solid var(--rojo-borde); border-radius: 14px; padding: 30px 30px 30px; text-align: left; transition: border-color .2s, box-shadow .2s, transform .2s; box-shadow: 0 14px 34px rgba(17,24,39,.06); width: 100%; }
+    .modelo:hover:not(.activo):not([aria-disabled="true"]) { border-color: #ec8a8a; transform: translateY(-2px); box-shadow: 0 18px 40px rgba(17,24,39,.09); }
+    .modelo:focus-visible { outline: 3px solid rgba(220,38,38,.35); outline-offset: 3px; }
+    .modelo.activo { border: 2px solid var(--rojo); padding: 29.5px; box-shadow: 0 16px 40px rgba(220,38,38,.12); }
+    .modelo[aria-disabled="true"] { cursor: progress; }
+    .modelo.atenuado { opacity: .55; }
+
+    .lienzo { position: relative; background-color: #f6f7fa; background-image: radial-gradient(#d9dce4 1px, transparent 1px); background-size: 22px 22px; border: 1px solid #eef0f4; border-radius: 12px; height: 452px; overflow: hidden; }
+    .lienzo svg { width: 100%; height: 100%; display: block; }
+    .lienzo .etq-previa { position: absolute; top: 14px; left: 14px; font-family: var(--mono); font-size: 11px; letter-spacing: .1em; background: rgba(255,255,255,.85); border: 1px solid var(--borde); padding: 4px 8px; border-radius: 3px; color: var(--gris); }
+    .lienzo .etq-previa.oficial { color: var(--verde); border-color: #bbf7d0; background: #f0fdf4; }
+    .leyenda { position: absolute; bottom: 14px; left: 14px; display: flex; gap: 14px; flex-wrap: wrap; font-family: var(--mono); font-size: 11px; color: var(--gris); background: rgba(255,255,255,.85); padding: 6px 10px; border-radius: 4px; border: 1px solid var(--borde); }
+    .leyenda span { display: inline-flex; align-items: center; gap: 6px; }
+    .leyenda i { display: inline-block; width: 18px; height: 0; border-top: 2px solid; }
+    .procesando { position: absolute; inset: 0; background: rgba(246,247,250,.82); backdrop-filter: blur(2px); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 20px; }
+    .modelo.cargando .procesando { display: flex; }
+    .procesando .spinner { width: 34px; height: 34px; border-width: 3px; border-color: rgba(220,38,38,.18); border-top-color: var(--rojo); }
+    .procesando b { font-size: 16px; font-weight: 600; }
+    .pasos { font-family: var(--mono); font-size: 12.5px; color: var(--gris); display: flex; flex-direction: column; gap: 5px; text-align: left; }
+    .pasos div { display: flex; align-items: center; gap: 8px; transition: color .2s; }
+    .pasos div::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #d1d5db; transition: background .2s; }
+    .pasos div.hecho { color: var(--tinta); }
+    .pasos div.hecho::before { background: var(--verde); }
+    .pasos div.actual::before { background: var(--rojo); animation: latido 1s infinite; }
+    @keyframes latido { 50% { opacity: .3; } }
+
+    .modelo-pie { display: flex; justify-content: space-between; align-items: center; gap: 16px; border-top: 1px solid var(--borde); margin-top: 26px; padding-top: 22px; }
+    .modelo-pie h2 { font-size: 24px; font-weight: 600; letter-spacing: -.01em; margin-bottom: 6px; }
+    .modelo-pie p { color: var(--texto); font-size: 16px; line-height: 1.45; }
+    .estado { display: inline-flex; align-items: center; gap: 9px; font-family: var(--mono); font-weight: 600; font-size: 15px; letter-spacing: .1em; padding: 7px 18px; border-radius: 6px; background: var(--campo); color: var(--pizarra); white-space: nowrap; flex: none; }
+    .modelo.activo .estado { background: var(--rojo); color: #fff; }
+    .tag-respaldo { display: none; margin-top: 8px; font-family: var(--mono); font-size: 11px; letter-spacing: .08em; color: var(--ambar); background: var(--ambar-suave); padding: 3px 8px; border-radius: 3px; width: fit-content; }
+    .modelo.por-respaldo .tag-respaldo { display: block; }
+
+    /* ---------- RESUMEN TOPOLOGÍA ---------- */
+    .resumen { margin-top: 28px; display: none; }
+    .resumen.visible { display: block; animation: bajar .3s ease; }
+    .resumen-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+    .resumen-top h3 { font-size: 20px; font-weight: 600; }
+    .resumen-top p { font-size: 14px; color: var(--gris); margin-top: 2px; }
+    .kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 18px; }
+    .kpi { background: #f8f9fc; border: 1px solid var(--borde); border-radius: 8px; padding: 14px 16px; }
+    .kpi span { display: block; font-family: var(--mono); font-size: 11.5px; letter-spacing: .1em; color: var(--gris); margin-bottom: 6px; }
+    .kpi b { font-size: 24px; font-weight: 600; }
+    .kpi b small { font-size: 13px; font-weight: 500; color: var(--gris); margin-left: 4px; }
+    .kpi.ok b { color: var(--verde); }
+    .toggle-aristas { background: none; border: 0; color: var(--rojo); font-weight: 500; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; }
+    .toggle-aristas svg { transition: transform .2s; }
+    .toggle-aristas[aria-expanded="true"] svg { transform: rotate(180deg); }
+    .tabla-wrap { border: 1px solid var(--borde); border-radius: 8px; overflow: auto; max-height: 380px; display: none; }
+    .tabla-wrap.abierto { display: block; }
+    table { width: 100%; border-collapse: collapse; }
+    th { position: sticky; top: 0; background: #f8f9fc; font-family: var(--mono); font-size: 11.5px; letter-spacing: .1em; font-weight: 500; text-align: left; padding: 12px 18px; white-space: nowrap; }
+    td { padding: 11px 18px; border-top: 1px solid var(--borde); font-size: 14.5px; white-space: nowrap; }
+    td.mono { font-family: var(--mono); font-size: 13.5px; }
+    .tipo { font-family: var(--mono); font-size: 12px; padding: 2px 8px; border-radius: 3px; }
+    .tipo.mst { background: var(--rojo-suave); color: var(--rojo-oscuro); }
+    .tipo.resp { background: #e0f2fe; color: #0369a1; }
+
+    /* ---------- FOOTER ---------- */
+    footer { border-top: 1px solid var(--borde); }
+    .footer-in { max-width: 1580px; margin: 0 auto; padding: 22px 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .footer-in .marca { display: flex; align-items: center; gap: 10px; font-weight: 500; font-size: 15px; }
+    .footer-in .copy { font-family: var(--mono); font-size: 14px; color: var(--gris); }
+
+    /* ---------- TOASTS ---------- */
+    .toasts { position: fixed; top: 96px; right: 24px; z-index: 80; display: flex; flex-direction: column; gap: 10px; width: min(380px, calc(100vw - 32px)); }
+    .toast { background: #fff; border-radius: 10px; box-shadow: 0 14px 40px rgba(0,0,0,.16); padding: 14px 16px; display: flex; gap: 12px; align-items: flex-start; border-left: 4px solid var(--verde); animation: entra .25s ease; }
+    .toast.error { border-left-color: var(--rojo); }
+    .toast.aviso-t { border-left-color: #f59e0b; }
+    .toast.saliendo { animation: sale .25s ease forwards; }
+    @keyframes entra { from { transform: translateX(30px); opacity: 0; } }
+    @keyframes sale { to { transform: translateX(30px); opacity: 0; } }
+    .toast b { display: block; font-weight: 600; font-size: 14.5px; margin-bottom: 2px; }
+    .toast span { font-size: 13px; color: var(--texto); line-height: 1.45; }
+    .toast .ic { color: var(--verde); flex: none; }
+    .toast.error .ic { color: var(--rojo); }
+    .toast.aviso-t .ic { color: #d97706; }
+
+    /* Animación de trazado */
+    .trazo { stroke-dasharray: 1; stroke-dashoffset: 1; animation: dibujar .9s ease forwards; }
+    @keyframes dibujar { to { stroke-dashoffset: 0; } }
+    .aparece { opacity: 0; animation: fade .5s ease forwards; }
+    @keyframes fade { to { opacity: 1; } }
+
+    /* ---------- RESPONSIVE ---------- */
+    @media (max-width: 1100px) {
+      .modelos { grid-template-columns: 1fr; }
+      .kpis { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .header-in { height: 68px; padding: 0 16px; }
+      .usuario-nombre, .usuario-rol { display: none; }
+      main { padding: 20px 16px 36px; }
+      .panel { padding: 18px 16px; }
+      .fase { margin-bottom: 20px; }
+      .fase h1 { font-size: 19px; }
+      .sep { display: none; }
+      .decision-txt { font-size: 18px; }
+      .decision-der { width: 100%; display: grid; grid-template-columns: 1fr; }
+      .btn { font-size: 16px; padding: 0 16px; }
+      .modelo, .modelo.activo { padding: 16px; }
+      .lienzo { height: 340px; }
+      .modelo-pie { flex-direction: column; align-items: flex-start; }
+      .modelo-pie h2 { font-size: 20px; }
+      .kpis { grid-template-columns: 1fr 1fr; }
+      .footer-in { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <!-- ================= HEADER ================= -->
+  <header class="header">
+    <div class="header-in">
+      <a class="logo" href="configuracion-parametros.html">GeoRed Perú</a>
+      <div class="usuario-wrap">
+        <button class="usuario" id="btnUsuario" aria-haspopup="true" aria-expanded="false">
+          <div>
+            <div class="usuario-nombre" id="usuarioNombre">Ing. C. Mendoza</div>
+            <div class="usuario-rol" id="usuarioRol">ADMIN / REDES CORE</div>
+          </div>
+          <div class="avatar" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M5 21c0-4 3-6 7-6s7 2 7 6"/></svg>
+          </div>
+        </button>
+        <div class="menu-usuario" id="menuUsuario" role="menu">
+          <div class="info" id="usuarioEmail">—</div>
+          <button type="button" role="menuitem" id="btnVolverConfig">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+            Volver a Configuración</button>
+          <button type="button" role="menuitem" class="peligro" id="btnCerrarSesion">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+            Cerrar sesión</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= CONTENIDO ================= -->
+  <main>
+    <section class="panel fase">
+      <div class="fase-izq">
+        <span class="badge-fase">FASE 02</span>
+        <span class="sep" aria-hidden="true"></span>
+        <h1>Selección de Modelo de Topología y Enrutamiento</h1>
+        <a class="volver" href="configuracion-parametros.html">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Volver
+        </a>
+      </div>
+      <div class="chip">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--rojo)" stroke-width="1.8"><circle cx="12" cy="12" r="2.5"/><circle cx="12" cy="3.5" r="1.8"/><circle cx="12" cy="20.5" r="1.8"/><circle cx="4" cy="8" r="1.8"/><circle cx="20" cy="8" r="1.8"/><circle cx="4" cy="16" r="1.8"/><circle cx="20" cy="16" r="1.8"/><path d="M12 5.3v4.2M12 14.5v4.2M5.6 8.9l4.2 2M14.2 13.1l4.2 2M5.6 15.1l4.2-2M14.2 10.9l4.2-2"/></svg>
+        Nodos Cobertura: <b id="chipNodos">0 Nodos</b>
+      </div>
+    </section>
+
+    <section class="panel decision" aria-live="polite">
+      <div class="decision-izq">
+        <div class="decision-ic vacio" id="decisionIc"></div>
+        <div>
+          <div class="decision-etq" id="decisionEtq">ESTADO DE DECISIÓN</div>
+          <div class="decision-txt" id="decisionTxt">Modelo Seleccionado: <span class="ninguno">Ninguno</span></div>
+        </div>
+      </div>
+      <div class="decision-der">
+        <button class="btn btn-borde" id="btnReset" disabled>REESTABLECER</button>
+        <button class="btn btn-rojo" id="btnContinuar" disabled>
+          Continuar a Simulación Gráfica
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <div class="aviso ambar" id="avisoFallback" role="alert">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+      <div><b>Respaldo automático activado: Línea Ponderada</b><span id="avisoFallbackTxt"></span></div>
+      <button class="cerrar-aviso" aria-label="Cerrar aviso" data-cerrar-aviso><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="aviso rojo" id="avisoError" role="alert">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+      <div><b>No se pudo calcular la topología</b><span id="avisoErrorTxt"></span></div>
+      <button class="cerrar-aviso" aria-label="Cerrar aviso" data-cerrar-aviso><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+
+    <!-- ===== Selector exclusivo (modelo_costos) ===== -->
+    <div class="modelos" role="radiogroup" aria-label="Modelo de costos">
+      <div class="modelo" role="radio" tabindex="0" aria-checked="false" data-mlp="true" id="cardMlp">
+        <div class="lienzo">
+          <svg id="svgMlp" viewBox="0 0 560 520" preserveAspectRatio="xMidYMid meet" aria-label="Vista de topología MLP"></svg>
+          <span class="etq-previa" data-etq>VISTA PREVIA</span>
+          <div class="leyenda"><span><i style="border-color:var(--rojo)"></i>Kruskal</span><span><i style="border-color:var(--azul);border-top-style:dashed"></i>Respaldo</span></div>
+          <div class="procesando">
+            <div class="spinner"></div>
+            <b>Recalculando topología…</b>
+            <div class="pasos"><div>Pesos de aristas (MLP)</div><div>Árbol de Kruskal</div><div>Verificación DFS</div><div>Enlaces de respaldo</div></div>
+          </div>
+        </div>
+        <div class="modelo-pie">
+          <div>
+            <h2>MLP · Red Neuronal</h2>
+            <p>Enrutamiento inteligente multicapa y topología resiliente.</p>
+          </div>
+          <span class="estado" data-estado>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/></svg>
+            SELECCIONAR
+          </span>
+        </div>
+      </div>
+
+      <div class="modelo" role="radio" tabindex="-1" aria-checked="false" data-mlp="false" id="cardLin">
+        <div class="lienzo">
+          <svg id="svgLin" viewBox="0 0 560 520" preserveAspectRatio="xMidYMid meet" aria-label="Vista de topología lineal"></svg>
+          <span class="etq-previa" data-etq>VISTA PREVIA</span>
+          <div class="leyenda"><span><i style="border-color:var(--pizarra)"></i>Kruskal</span><span><i style="border-color:var(--azul);border-top-style:dashed"></i>Respaldo</span></div>
+          <div class="procesando">
+            <div class="spinner"></div>
+            <b>Recalculando topología…</b>
+            <div class="pasos"><div>Pesos de aristas (lineal)</div><div>Árbol de Kruskal</div><div>Verificación DFS</div><div>Enlaces de respaldo</div></div>
+          </div>
+        </div>
+        <div class="modelo-pie">
+          <div>
+            <h2>Línea Ponderada · Clásico</h2>
+            <p>Enrutamiento clásico euclidiano por distancia directa.</p>
+            <span class="tag-respaldo">RESPALDO AUTOMÁTICO</span>
+          </div>
+          <span class="estado" data-estado>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/></svg>
+            SELECCIONAR
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Resumen de la topología calculada ===== -->
+    <section class="panel resumen" id="resumen" aria-labelledby="resTitulo">
+      <div class="resumen-top">
+        <div>
+          <h3 id="resTitulo">Topología calculada</h3>
+          <p id="resSub">—</p>
+        </div>
+        <button class="toggle-aristas" id="toggleAristas" aria-expanded="false" aria-controls="tablaAristas">
+          Ver aristas
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+      </div>
+      <div class="kpis" id="kpis"></div>
+      <div class="tabla-wrap" id="tablaAristas">
+        <table>
+          <thead><tr><th>TIPO</th><th>ORIGEN</th><th>DESTINO</th><th>DISTANCIA</th><th>COSTO</th></tr></thead>
+          <tbody id="tbodyAristas"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-in">
+      <div class="marca">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--rojo)" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>
+        GeoRed Perú
+      </div>
+      <div class="copy">GeoRed Perú © 2026</div>
+    </div>
+  </footer>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <script>
+  /* =====================================================================
+     CONFIGURACIÓN
+     ===================================================================== */
+  const params = new URLSearchParams(location.search);
+  const CONFIG = {
+    USAR_BACKEND: true,            // false = respuesta simulada en el navegador (solo frontend)
+    API_BASE: "/api",
+    MODO_DEMO: false,                // permite abrir sin sesión / sin datos previos
+    SIMULAR_FALLO_MLP: params.get("fallo_mlp") === "1",   // abrir con ?fallo_mlp=1 para ver el aviso
+    RUTA_LOGIN: "login.html",
+    RUTA_ANTERIOR: "configuracion-parametros.html",
+    RUTA_SIGUIENTE: "simulacion-grafica.html",
+    MAX_RESPALDOS: 8
+  };
+
+  /* =====================================================================
+     SESIÓN (heredada)
+     ===================================================================== */
+  const Sesion = (() => {
+    let s = null;
+    try { s = JSON.parse(sessionStorage.getItem("geored_sesion")); } catch (_) {}
+    if (!s || !s.autenticado) {
+      if (!CONFIG.MODO_DEMO) location.replace(CONFIG.RUTA_LOGIN);
+      s = { autenticado: true, token: null, demo: true, usuario: { nombre: "Ing. C. Mendoza", rol: "ADMIN / REDES CORE", email: "cmendoza@unmsm.edu.pe" } };
+    }
+    return {
+      usuario: s.usuario || {}, token: s.token, demo: !!s.demo,
+      cerrar() { try { ["geored_sesion", "geored_red", "geored_topologia"].forEach(k => sessionStorage.removeItem(k)); } catch (_) {} location.assign(CONFIG.RUTA_LOGIN); }
+    };
+  })();
+
+  /* =====================================================================
+     ESTADO DE RED HEREDADO (NetworkStore de Configuración de Parámetros)
+     ===================================================================== */
+  const SENSORES_DEMO = [
+    ["S01", "Lima", -12.0464, -77.0428, 161, 1, 2], ["S02", "Arequipa", -16.409, -71.5375, 2325, 1, 5],
+    ["S03", "Ica", -14.0678, -75.7286, 406, 2, 1], ["S04", "Huaraz", -9.5261, -77.5288, 3052, 1, 1],
+    ["S05", "Iquitos", -3.7437, -73.2516, 106, 3, 8], ["S06", "Cusco", -13.5319, -71.9675, 3399, 1, 3],
+    ["S07", "Trujillo", -8.1116, -79.0288, 34, 2, 4], ["S08", "Chiclayo", -6.7714, -79.8409, 29, 2, 6],
+    ["S09", "Piura", -5.1945, -80.6328, 29, 2, 5], ["S10", "Puno", -15.8402, -70.0219, 3827, 3, 2],
+    ["S11", "Tacna", -18.0146, -70.2536, 562, 2, 3], ["S12", "Huancayo", -12.0651, -75.2049, 3259, 1, 4],
+    ["S13", "Moyobamba", -6.0346, -76.9714, 860, 3, 7], ["S14", "Puerto Maldonado", -12.5933, -69.1891, 186, 3, 9],
+    ["S15", "Cajamarca", -7.1638, -78.5003, 2750, 1, 3], ["S16", "Pucallpa", -8.3791, -74.5539, 154, 3, 6]
+  ].map(([id, ciudad, latitud, longitud, altitud, tipo_suelo, nivel_interferencia]) => ({ id, ciudad, latitud, longitud, altitud, tipo_suelo, nivel_interferencia }));
+
+  const Red = (() => {
+    let r = null;
+    try { r = JSON.parse(sessionStorage.getItem("geored_red")); } catch (_) {}
+    if (!r || !Array.isArray(r.sensores) || !r.sensores.length) {
+      if (!CONFIG.MODO_DEMO) { location.replace(CONFIG.RUTA_ANTERIOR); }
+      r = { sensores: SENSORES_DEMO, modelo: { mlpDisponible: true }, id_sede_central: "S01", demo: true };
+    }
+    if (!r.id_sede_central) r.id_sede_central = "S01";
+    return r;
+  })();
+
+  /* =====================================================================
+     ESTADO TOPOLÓGICO GLOBAL (TopologyStore) → lo consume Simulación Gráfica
+     ===================================================================== */
+  const TopologyStore = (() => {
+    const CLAVE = "geored_topologia";
+    let estado = null;
+    try { estado = JSON.parse(sessionStorage.getItem(CLAVE)); } catch (_) {}
+    return {
+      get: () => estado,
+      set(t) { estado = t; try { t ? sessionStorage.setItem(CLAVE, JSON.stringify(t)) : sessionStorage.removeItem(CLAVE); } catch (_) {} },
+      limpiar() { this.set(null); }
+    };
+  })();
+  window.TopologyStore = TopologyStore;
+
+  /* =====================================================================
+     CÁLCULO DE TOPOLOGÍA (simula calcular_costos_red(usar_mlp) del backend
+     y también alimenta las vistas previas de las tarjetas)
+     ===================================================================== */
+  function haversine(a, b) {
+    const R = 6371, rad = x => x * Math.PI / 180;
+    const dLat = rad(b.latitud - a.latitud), dLon = rad(b.longitud - a.longitud);
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.latitud)) * Math.cos(rad(b.latitud)) * Math.sin(dLon / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(h));
+  }
+  // MLP de juguete con pesos fijos (solo para la simulación del frontend)
+  const W1 = [[2.1, 0.8, 0.6, 1.2], [1.4, 1.9, -0.4, 0.5], [0.9, -0.3, 1.6, 0.8], [-0.6, 0.7, 0.9, 2.2]];
+  const B1 = [-0.4, -0.2, -0.5, -0.3], W2 = [1.3, 0.9, 0.7, 1.1], B2 = 0.15;
+  function costoMLP(x) {
+    const h = W1.map((w, i) => Math.tanh(w.reduce((s, wi, j) => s + wi * x[j], B1[i])));
+    const z = h.reduce((s, hi, i) => s + hi * W2[i], B2);
+    return Math.log1p(Math.exp(z)) * 100;            // softplus
+  }
+  function costoLineal(x) { return (0.65 * x[0] + 0.2 * x[1] + 0.05 * x[2] + 0.1 * x[3]) * 100; }
+
+  function calcularTopologia(sensores, usarMlp) {
+    const n = sensores.length, aristas = [];
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+      const a = sensores[i], b = sensores[j];
+      const d = haversine(a, b);
+      const x = [d / 1500, Math.abs(a.altitud - b.altitud) / 4000, (a.tipo_suelo + b.tipo_suelo) / 6, (a.nivel_interferencia + b.nivel_interferencia) / 20];
+      aristas.push({ origen: a.id, destino: b.id, distancia_km: +d.toFixed(1), costo: +(usarMlp ? costoMLP(x) : costoLineal(x)).toFixed(2) });
+    }
+    aristas.sort((p, q) => p.costo - q.costo);
+    // Kruskal (union-find)
+    const padre = Object.fromEntries(sensores.map(s => [s.id, s.id]));
+    const raiz = v => padre[v] === v ? v : (padre[v] = raiz(padre[v]));
+    const mst = [], resto = [];
+    for (const e of aristas) {
+      const ra = raiz(e.origen), rb = raiz(e.destino);
+      if (ra !== rb && mst.length < n - 1) { padre[ra] = rb; mst.push(e); } else resto.push(e);
+    }
+    // Verificación DFS de conectividad
+    const ady = Object.fromEntries(sensores.map(s => [s.id, []]));
+    mst.forEach(e => { ady[e.origen].push(e.destino); ady[e.destino].push(e.origen); });
+    const visto = new Set(), pila = n ? [sensores[0].id] : [];
+    while (pila.length) { const v = pila.pop(); if (visto.has(v)) continue; visto.add(v); ady[v].forEach(w => pila.push(w)); }
+    // Respaldos: priorizar nodos hoja (grado 1) del árbol, hasta MAX_RESPALDOS
+    const grado = Object.fromEntries(sensores.map(s => [s.id, ady[s.id].length]));
+    const cubiertos = new Set(), respaldos = [];
+    for (const e of resto) {
+      if (respaldos.length >= CONFIG.MAX_RESPALDOS) break;
+      const hoja = (grado[e.origen] === 1 && !cubiertos.has(e.origen)) || (grado[e.destino] === 1 && !cubiertos.has(e.destino));
+      if (hoja) { respaldos.push(e); cubiertos.add(e.origen); cubiertos.add(e.destino); }
+    }
+    for (const e of resto) { if (respaldos.length >= CONFIG.MAX_RESPALDOS) break; if (!respaldos.includes(e)) respaldos.push(e); }
+    const suma = (l, k) => l.reduce((s, e) => s + e[k], 0);
+    return {
+      aristas_principales: mst, aristas_respaldo: respaldos,
+      metricas: {
+        pares_evaluados: aristas.length, costo_total: +suma(mst, "costo").toFixed(2), distancia_total_km: +suma(mst, "distancia_km").toFixed(1),
+        conexa: visto.size === n, nodos: n
+      }
+    };
+  }
+
+  /* =====================================================================
+     CAPA API · POST /red/seleccionar-modelo  { usar_mlp }
+     ===================================================================== */
+  const esperar = ms => new Promise(r => setTimeout(r, ms));
+  const Api = {
+    async seleccionarModelo(usarMlp, alProgreso) {
+      if (CONFIG.USAR_BACKEND) {
+        const headers = { "Content-Type": "application/json", Accept: "application/json" };
+        if (Sesion.token) headers.Authorization = "Bearer " + Sesion.token;
+        const resp = await fetch(CONFIG.API_BASE + "/red/seleccionar-modelo", { method: "POST", credentials: "include", headers, body: JSON.stringify({ usar_mlp: usarMlp }) });
+        if (resp.status === 401) { Sesion.cerrar(); throw new Error("Sesión expirada"); }
+        const d = await resp.json().catch(() => ({}));
+        if (!resp.ok) throw new Error(d.mensaje || "Error del servidor (" + resp.status + ")");
+        return d;   // { modelo_usado, fallback, motivo_fallback, aristas_principales, aristas_respaldo, metricas }
+      }
+      // ---- Simulación ----
+      for (let i = 0; i < 4; i++) { alProgreso && alProgreso(i); await esperar(380); }
+      const falla = usarMlp && (CONFIG.SIMULAR_FALLO_MLP || !(Red.modelo && Red.modelo.mlpDisponible));
+      const usado = usarMlp && !falla;
+      return {
+        modelo_usado: usado ? "mlp" : "lineal",
+        fallback: falla,
+        motivo_fallback: falla ? "El modelo MLP no está disponible en memoria o no convergió al predecir los pesos." : null,
+        ...calcularTopologia(Red.sensores, usado)
+      };
+    }
+  };
+
+  /* =====================================================================
+     DIBUJO DEL MAPA (SVG)
+     ===================================================================== */
+  const PERU = [[-3.39,-80.3],[-3.5,-80.0],[-4.05,-80.45],[-4.45,-79.55],[-4.95,-79.05],[-4.4,-78.6],[-3.4,-78.2],[-2.55,-76.6],[-1.6,-75.6],[-0.95,-75.2],[-0.05,-75.25],[-0.6,-74.5],[-1.3,-73.7],[-2.4,-73.0],[-2.25,-71.9],[-2.4,-70.9],[-3.8,-70.3],[-4.2,-69.95],[-5.2,-70.8],[-7.3,-73.8],[-9.0,-72.7],[-9.4,-71.4],[-10.0,-71.3],[-10.95,-69.57],[-12.5,-68.7],[-13.0,-68.9],[-14.2,-69.2],[-15.3,-69.3],[-15.9,-69.0],[-16.6,-68.9],[-17.3,-69.5],[-17.5,-69.8],[-18.35,-70.4],[-17.6,-71.4],[-16.6,-72.7],[-15.4,-75.2],[-14.2,-76.3],[-12.5,-76.8],[-11.0,-77.7],[-9.1,-78.6],[-7.7,-79.5],[-6.2,-81.1],[-5.1,-81.2],[-4.3,-81.3],[-3.6,-80.6]];
+  const BOX = { latMax: -0.0, latMin: -18.5, lonMin: -81.5, lonMax: -68.5 };
+  const VB = { w: 560, h: 520, pad: 26 };
+  const kx = Math.cos(9.2 * Math.PI / 180);
+  const escala = Math.min((VB.h - 2 * VB.pad) / (BOX.latMax - BOX.latMin), (VB.w - 2 * VB.pad) / ((BOX.lonMax - BOX.lonMin) * kx));
+  const offX = (VB.w - (BOX.lonMax - BOX.lonMin) * kx * escala) / 2, offY = (VB.h - (BOX.latMax - BOX.latMin) * escala) / 2;
+  const proy = (lat, lon) => [offX + (lon - BOX.lonMin) * kx * escala, offY + (BOX.latMax - lat) * escala];
+  const contorno = "M" + PERU.map(([la, lo]) => proy(la, lo).map(v => v.toFixed(1)).join(",")).join("L") + "Z";
+
+  function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+
+  function dibujar(svg, topo, estilo, animar) {
+    const pos = Object.fromEntries(Red.sensores.map(s => [s.id, proy(s.latitud, s.longitud)]));
+    const sede = Red.id_sede_central;
+    const mlp = estilo === "mlp";
+    const colorMain = mlp ? "#dc2626" : "#475569";
+    const curva = (a, b, k) => {
+      const [x1, y1] = pos[a], [x2, y2] = pos[b];
+      if (!k) return `M${x1.toFixed(1)},${y1.toFixed(1)}L${x2.toFixed(1)},${y2.toFixed(1)}`;
+      const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, dx = x2 - x1, dy = y2 - y1;
+      return `M${x1.toFixed(1)},${y1.toFixed(1)}Q${(mx - dy * k).toFixed(1)},${(my + dx * k).toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}`;
+    };
+    let h = `<path d="${contorno}" fill="#eef1f7" stroke="#cbd2de" stroke-width="1.2" stroke-linejoin="round"/>`;
+    h += topo.aristas_respaldo.map((e, i) => `<path d="${curva(e.origen, e.destino, mlp ? -0.18 : 0.12)}" fill="none" stroke="#60a5fa" stroke-width="1.3" stroke-dasharray="4 4" class="${animar ? "aparece" : ""}" style="animation-delay:${animar ? 0.9 + i * 0.05 : 0}s"><title>Respaldo ${esc(e.origen)} ↔ ${esc(e.destino)} · ${e.distancia_km} km · costo ${e.costo}</title></path>`).join("");
+    h += topo.aristas_principales.map((e, i) => `<path d="${curva(e.origen, e.destino, mlp ? 0.14 : 0)}" fill="none" stroke="${colorMain}" stroke-width="${mlp ? 2 : 2.2}" stroke-linecap="round" ${animar ? `pathLength="1" class="trazo" style="animation-delay:${i * 0.04}s"` : ""}><title>${esc(e.origen)} ↔ ${esc(e.destino)} · ${e.distancia_km} km · costo ${e.costo}</title></path>`).join("");
+    h += Red.sensores.map(s => {
+      const [x, y] = pos[s.id], esSede = s.id.toUpperCase() === sede.toUpperCase();
+      const etq = esc(s.ciudad.toUpperCase()) + (esSede ? (mlp ? " CORE" : " TRONCAL") : "");
+      const r = esSede ? 6 : 4;
+      const marca = mlp
+        ? `<circle cx="${x}" cy="${y}" r="${r}" fill="#dc2626" stroke="#fff" stroke-width="1.5"/>${esSede ? `<circle cx="${x}" cy="${y}" r="10" fill="none" stroke="#dc2626" stroke-opacity=".3" stroke-width="3"/>` : ""}`
+        : `<rect x="${x - r}" y="${y - r}" width="${2 * r}" height="${2 * r}" fill="${esSede ? "#1f2937" : "#334155"}" stroke="#fff" stroke-width="1.2"/>`;
+      const color = esSede ? (mlp ? "#dc2626" : "#111827") : (mlp ? "#111827" : "#64748b");
+      return `<g><title>${esc(s.id)} · ${esc(s.ciudad)}</title>${marca}<text x="${esSede ? x - 12 : x + 9}" y="${y + 3.5}" text-anchor="${esSede ? "end" : "start"}" font-family="JetBrains Mono, monospace" font-size="${esSede ? 10 : 8.5}" font-weight="${esSede ? 700 : 600}" fill="${color}" paint-order="stroke" stroke="#f6f7fa" stroke-width="3">${etq}</text></g>`;
+    }).join("");
+    svg.innerHTML = h;
+  }
+
+  /* =====================================================================
+     UI
+     ===================================================================== */
+  const $ = s => document.querySelector(s);
+  const cards = { true: $("#cardMlp"), false: $("#cardLin") };
+  const PREVIAS = { true: calcularTopologia(Red.sensores, true), false: calcularTopologia(Red.sensores, false) };
+  let ocupado = false;
+
+  const ICON = {
+    ok: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 2.2 3.2-.5.9 3.1 2.9 1.5-1 3.1 1 3.1-2.9 1.5-.9 3.1-3.2-.5L12 22l-2.4-2.2-3.2.5-.9-3.1-2.9-1.5 1-3.1-1-3.1 2.9-1.5.9-3.1 3.2.5z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>',
+    vacio: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2.5 2.5"/></svg>',
+    check: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>',
+    circulo: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/></svg>'
+  };
+
+  function toast(tipo, titulo, texto, ms = 5000) {
+    const el = document.createElement("div");
+    el.className = "toast " + (tipo === "error" ? "error" : tipo === "aviso" ? "aviso-t" : "");
+    const ic = tipo === "error" ? '<circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/>' : tipo === "aviso" ? '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>' : '<circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/>';
+    el.innerHTML = `<svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">${ic}</svg><div><b>${esc(titulo)}</b><span>${texto}</span></div>`;
+    $("#toasts").appendChild(el);
+    setTimeout(() => { el.classList.add("saliendo"); setTimeout(() => el.remove(), 250); }, ms);
+  }
+
+  function pintarPrevias() {
+    const t = TopologyStore.get();
+    [true, false].forEach(m => {
+      const oficial = t && (t.modelo_usado === "mlp") === m;
+      dibujar(document.getElementById(m ? "svgMlp" : "svgLin"), oficial ? t : PREVIAS[m], m ? "mlp" : "lin", false);
+      const etq = cards[m].querySelector("[data-etq]");
+      etq.textContent = oficial ? "TOPOLOGÍA CALCULADA" : "VISTA PREVIA";
+      etq.classList.toggle("oficial", !!oficial);
+    });
+  }
+
+  function pintarEstado() {
+    const t = TopologyStore.get();
+    const activo = t ? t.modelo_usado === "mlp" : null;
+    [true, false].forEach(m => {
+      const c = cards[m], on = activo === m;
+      c.classList.toggle("activo", on);
+      c.setAttribute("aria-checked", on);
+      c.tabIndex = on || (activo === null && m) ? 0 : -1;
+      c.querySelector("[data-estado]").innerHTML = (on ? ICON.check + " ACTIVO" : ICON.circulo + " SELECCIONAR");
+      c.classList.toggle("por-respaldo", on && !m && !!(t && t.fallback));
+    });
+    const ic = $("#decisionIc");
+    if (t) {
+      ic.className = "decision-ic"; ic.innerHTML = ICON.ok;
+      $("#decisionTxt").innerHTML = `Modelo Seleccionado: <em>${t.modelo_usado === "mlp" ? "MLP (Red Neuronal)" : "Línea Ponderada (Fórmula Lineal)"}</em>`;
+      $("#decisionEtq").textContent = t.fallback ? "ESTADO DE DECISIÓN · RESPALDO AUTOMÁTICO" : "ESTADO DE DECISIÓN";
+    } else {
+      ic.className = "decision-ic vacio"; ic.innerHTML = ICON.vacio;
+      $("#decisionTxt").innerHTML = `Modelo Seleccionado: <span class="ninguno">Ninguno</span>`;
+      $("#decisionEtq").textContent = "ESTADO DE DECISIÓN · SELECCIONE UN MODELO";
+    }
+    $("#btnContinuar").disabled = !t || ocupado;
+    $("#btnReset").disabled = !t || ocupado;
+    pintarResumen(t);
+  }
+
+  function pintarResumen(t) {
+    const r = $("#resumen");
+    if (!t) { r.classList.remove("visible"); return; }
+    r.classList.add("visible");
+    const m = t.metricas;
+    $("#resSub").textContent = `Criterio: ${t.modelo_usado === "mlp" ? "MLP (Red Neuronal)" : "Línea Ponderada"} · sede central ${Red.id_sede_central} · calculado ${new Date(t.calculadoEn).toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit" })}`;
+    $("#kpis").innerHTML = `
+      <div class="kpi"><span>PARES EVALUADOS</span><b>${m.pares_evaluados}</b></div>
+      <div class="kpi"><span>ARISTAS KRUSKAL</span><b>${t.aristas_principales.length}</b></div>
+      <div class="kpi"><span>ENLACES RESPALDO</span><b>${t.aristas_respaldo.length}<small>/ ${CONFIG.MAX_RESPALDOS}</small></b></div>
+      <div class="kpi"><span>DISTANCIA TRONCAL</span><b>${m.distancia_total_km.toLocaleString("en-US")}<small>km</small></b></div>
+      <div class="kpi ${m.conexa ? "ok" : ""}"><span>CONECTIVIDAD DFS</span><b>${m.conexa ? "Conexa" : "Parcial"}</b></div>`;
+    const ciudad = Object.fromEntries(Red.sensores.map(s => [s.id, s.ciudad]));
+    const fila = (e, tipo) => `<tr><td><span class="tipo ${tipo}">${tipo === "mst" ? "KRUSKAL" : "RESPALDO"}</span></td><td class="mono">${esc(e.origen)} · ${esc(ciudad[e.origen] || "")}</td><td class="mono">${esc(e.destino)} · ${esc(ciudad[e.destino] || "")}</td><td class="mono">${e.distancia_km.toLocaleString("en-US")} km</td><td class="mono">${e.costo.toFixed(2)}</td></tr>`;
+    $("#tbodyAristas").innerHTML = t.aristas_principales.map(e => fila(e, "mst")).join("") + t.aristas_respaldo.map(e => fila(e, "resp")).join("");
+  }
+
+  function ocultarAvisos() { $("#avisoFallback").classList.remove("visible"); $("#avisoError").classList.remove("visible"); }
+  document.querySelectorAll("[data-cerrar-aviso]").forEach(b => b.addEventListener("click", () => b.closest(".aviso").classList.remove("visible")));
+
+  async function seleccionar(usarMlp) {
+    if (ocupado) return;
+    const t = TopologyStore.get();
+    if (t && (t.modelo_usado === "mlp") === usarMlp && !t.fallback) return;   // ya activo
+    ocupado = true; ocultarAvisos();
+    const card = cards[usarMlp];
+    card.classList.add("cargando");
+    Object.values(cards).forEach(c => { c.setAttribute("aria-disabled", "true"); if (c !== card) c.classList.add("atenuado"); });
+    $("#btnContinuar").disabled = true; $("#btnReset").disabled = true;
+    $("#decisionIc").className = "decision-ic"; $("#decisionIc").innerHTML = '<div class="spinner"></div>';
+    $("#decisionEtq").textContent = "PROCESANDO · POST /red/seleccionar-modelo";
+    $("#decisionTxt").innerHTML = `Calculando con <em>${usarMlp ? "MLP (Red Neuronal)" : "Línea Ponderada"}</em>…`;
+    const pasos = card.querySelectorAll(".pasos div");
+    pasos.forEach(p => p.className = "");
+    try {
+      const r = await Api.seleccionarModelo(usarMlp, i => { pasos.forEach((p, k) => p.className = k < i ? "hecho" : k === i ? "actual" : ""); });
+      pasos.forEach(p => p.className = "hecho");
+      const topo = {
+        usar_mlp: usarMlp, modelo_usado: r.modelo_usado, fallback: !!r.fallback, motivo_fallback: r.motivo_fallback || null,
+        id_sede_central: Red.id_sede_central, nodos: Red.sensores,
+        aristas_principales: r.aristas_principales, aristas_respaldo: r.aristas_respaldo,
+        metricas: r.metricas, calculadoEn: new Date().toISOString()
+      };
+      TopologyStore.set(topo);
+      ocupado = false;
+      card.classList.remove("cargando");
+      Object.values(cards).forEach(c => { c.removeAttribute("aria-disabled"); c.classList.remove("atenuado"); });
+      pintarEstado(); pintarPrevias();
+      const destino = r.modelo_usado === "mlp" ? "svgMlp" : "svgLin";
+      dibujar(document.getElementById(destino), topo, r.modelo_usado === "mlp" ? "mlp" : "lin", true);
+      if (r.fallback) {
+        $("#avisoFallbackTxt").textContent = `${r.motivo_fallback || "El MLP falló."} El servidor recalculó la red con la fórmula lineal para no interrumpir la operación. Puede continuar o volver a Configuración y reentrenar el modelo.`;
+        $("#avisoFallback").classList.add("visible");
+        toast("aviso", "MLP no disponible", "Se aplicó la Línea Ponderada como respaldo automático.");
+      } else {
+        toast("ok", "Topología lista", `Kruskal: ${r.aristas_principales.length} aristas · ${r.aristas_respaldo.length} enlaces de respaldo.`);
+      }
+      const b = $("#btnContinuar"); b.classList.remove("listo"); void b.offsetWidth; b.classList.add("listo");
+    } catch (err) {
+      ocupado = false;
+      card.classList.remove("cargando");
+      Object.values(cards).forEach(c => { c.removeAttribute("aria-disabled"); c.classList.remove("atenuado"); });
+      $("#avisoErrorTxt").textContent = (err.message || "Error desconocido") + ". Intente nuevamente.";
+      $("#avisoError").classList.add("visible");
+      pintarEstado();
+    }
+  }
+
+  Object.entries(cards).forEach(([m, c]) => {
+    const usar = m === "true";
+    c.addEventListener("click", () => seleccionar(usar));
+    c.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); seleccionar(usar); }
+      if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) { e.preventDefault(); cards[!usar].focus(); }
+    });
+  });
+
+  $("#btnReset").addEventListener("click", () => {
+    if (ocupado) return;
+    TopologyStore.limpiar(); ocultarAvisos();
+    $("#tablaAristas").classList.remove("abierto"); $("#toggleAristas").setAttribute("aria-expanded", "false");
+    pintarEstado(); pintarPrevias();
+    toast("ok", "Selección reestablecida", "Elija nuevamente el modelo de costos.", 3000);
+  });
+  $("#btnContinuar").addEventListener("click", () => { if (TopologyStore.get() && !ocupado) location.assign(CONFIG.RUTA_SIGUIENTE); });
+  $("#toggleAristas").addEventListener("click", e => {
+    const ab = $("#tablaAristas").classList.toggle("abierto");
+    e.currentTarget.setAttribute("aria-expanded", ab);
+    e.currentTarget.firstChild.textContent = ab ? "Ocultar aristas " : "Ver aristas ";
+  });
+
+  /* Header */
+  (function () {
+    const u = Sesion.usuario;
+    $("#usuarioNombre").textContent = u.nombre || (u.email ? u.email.split("@")[0] : "Usuario");
+    $("#usuarioRol").textContent = (u.rol || "ADMIN / REDES CORE").toUpperCase();
+    $("#usuarioEmail").textContent = (u.email || "") + (Sesion.demo ? " · demo" : "");
+    const btn = $("#btnUsuario"), menu = $("#menuUsuario");
+    btn.addEventListener("click", () => { const ab = menu.classList.toggle("abierto"); btn.setAttribute("aria-expanded", ab); });
+    document.addEventListener("click", e => { if (!e.target.closest(".usuario-wrap")) { menu.classList.remove("abierto"); btn.setAttribute("aria-expanded", "false"); } });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") menu.classList.remove("abierto"); });
+    $("#btnCerrarSesion").addEventListener("click", () => Sesion.cerrar());
+    $("#btnVolverConfig").addEventListener("click", () => location.assign(CONFIG.RUTA_ANTERIOR));
+  })();
+
+  /* Inicio */
+  const n = Red.sensores.length;
+  $("#chipNodos").textContent = `${n} ${n === 1 ? "Nodo" : "Nodos"}`;
+  // Si la red cambió desde el último cálculo, se descarta la topología guardada
+  const tPrev = TopologyStore.get();
+  if (tPrev && (!tPrev.nodos || tPrev.nodos.length !== n || tPrev.nodos.some((s, i) => !Red.sensores[i] || s.id !== Red.sensores[i].id))) TopologyStore.limpiar();
+  pintarEstado(); pintarPrevias();
+  </script>
+</body>
+</html>
