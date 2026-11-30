@@ -16,7 +16,7 @@ Diseño de una red de sensores y cálculo de la ruta óptima de alerta con estru
 
 </div>
 
-> ⚠️ **Proyecto académico con datos simulados.** No es un sistema oficial de alerta sísmica y no debe usarse para decisiones de seguridad.
+> ⚠️ **Proyecto académico con datos simulados.** No es un sistema oficial de alerta sísmica.
 
 ---
 
