@@ -32,7 +32,7 @@ class Usuario(Base):
     email = Column(String(120), unique=True, nullable=False)
     clave = Column(String(200), nullable=False)
     modelo = Column(String(10), default="mlp")
-    R = Column(Integer, default=8)
+    R = Column(Integer, default=16)
     entrenamiento = Column(Text)            # CSV de entrenamiento subido (opcional)
 
 
