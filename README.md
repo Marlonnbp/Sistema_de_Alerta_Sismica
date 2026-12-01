@@ -215,7 +215,7 @@ Resultado esperado: **89 pruebas, OK**.
 - Jose Carlos Tamayo Lachuma
 - Maria Valeria Soca Orue
 - Favian Geremy Torrealva Lopez
-- Fabian Fabrizio Fernandez Vaca
+- Fabian Fabrizio Vasquez Fernandez Baca
 - Marlon Morales Japa
 
 **Curso:** Estructura de Datos I · **Docente:** Gustavo Arredondo  
