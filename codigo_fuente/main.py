@@ -148,7 +148,7 @@ class SistemaSASPe:
             g.agregar_arista(a.origen, a.destino, a.costo)
         return g
 
-    def construir_red(self, cantidad_respaldos=8):
+    def construir_red(self, cantidad_respaldos=14):
         """Construye el árbol de Kruskal y añade los respaldos de RN-05."""
         if not self.costos_calculados:
             self.calcular_costos_red(usar_mlp=True)
@@ -301,15 +301,15 @@ def opcion_3_construir_red(sistema: SistemaSASPe):
         sistema.cargar_sensores(silencioso=True)
 
     print("\nParámetros de diseño de la red:")
-    resp_input = input("¿Cuántos enlaces de respaldo desea agregar? [0-15, por defecto 8]: ").strip()
+    resp_input = input("¿Cuántos enlaces de respaldo desea agregar? [0-15, por defecto 14]: ").strip()
     try:
-        n_resp = int(resp_input) if resp_input else 8
+        n_resp = int(resp_input) if resp_input else 14
         if not 0 <= n_resp <= 15:
-            print("Valor fuera de rango (0 a 15). Se usará 8.")
-            n_resp = 8
+            print("Valor fuera de rango (0 a 15). Se usará 14.")
+            n_resp = 14
     except ValueError:
-        print("Valor no válido. Se usará 8.")
-        n_resp = 8
+        print("Valor no válido. Se usará 14.")
+        n_resp = 14
 
     print(f"\nEjecutando algoritmo de Kruskal y seleccionando {n_resp} enlaces de respaldo...")
     arbol, respaldos = sistema.construir_red(cantidad_respaldos=n_resp)

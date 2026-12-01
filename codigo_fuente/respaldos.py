@@ -4,7 +4,7 @@ from codigo_fuente.tabla_hash import TablaHash
 from codigo_fuente.lista_enlazada import ListaEnlazada
 
 
-def seleccionar_respaldos(grafo_base, aristas_descartadas, R=8):
+def seleccionar_respaldos(grafo_base, aristas_descartadas, R=14):
     respaldos_seleccionados = ListaEnlazada()
     contador_respaldos_sensor = TablaHash()  # Control del límite de 2 por sensor
 

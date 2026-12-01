@@ -53,7 +53,7 @@ GeoRed Perú modela sensores sísmicos como un grafo. El sistema construye la re
 | Dijkstra | `dijkstra.py` | Ruta de alerta de menor costo |
 | BFS | `recorridos.py` | Saltos entre sensores |
 | DFS | `verificador.py` | Verificar que la red sea conexa y el árbol no tenga ciclos |
-| Selección de respaldos | `respaldos.py` | Hasta 8 enlaces (por defecto), entre sensores a 3 o más saltos y máximo 2 por sensor |
+| Selección de respaldos | `respaldos.py` | Hasta 14 enlaces (por defecto), entre sensores a 3 o más saltos y máximo 2 por sensor |
 | Autómata de estados | `automata_sensor.py` | Reposo, Vigilancia y Alerta |
 | Haversine y fórmula lineal | `costos.py` | Distancia entre sensores y costo de respaldo |
 | MLP (capas 32 y 16, semilla 42) | `modelo_mlp.py` | Estimación del costo de enlaces; si falla, se usa la fórmula lineal |

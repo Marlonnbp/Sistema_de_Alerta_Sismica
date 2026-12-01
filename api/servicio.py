@@ -129,7 +129,7 @@ def _arista(g, r, a, tipo=None):
     return {"origen": a.origen, "destino": a.destino, "distancia_km": round(_km(g, a.origen, a.destino), 1),
             "costo": round(a.costo, 2)}
 
-def metricas_red(sensores, R=8):
+def metricas_red(sensores, R=14):
     """Resumen barato para la pantalla de configuración (fórmula lineal)."""
     r = _red(sensores, None, "lineal", R)
     n = len(sensores)
@@ -137,7 +137,7 @@ def metricas_red(sensores, R=8):
     return {"aristas": n * (n - 1) // 2, "kruskal": len(r["arbol"]), "respaldos": len(r["resp"]),
             "conexa": bool(ok.get("conexa"))}
 
-def topologia(sensores, predictor, tag, fallback, motivo, R=8):
+def topologia(sensores, predictor, tag, fallback, motivo, R=14):
     r = _red(sensores, predictor, tag, R)
     va = verificar_arbol(r["g"], r["arbol"])
     f = lambda a: _arista(r["g"], r, a)

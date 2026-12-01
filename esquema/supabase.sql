@@ -4,7 +4,7 @@ create table if not exists usuarios (
   email varchar(120) unique not null check (email ~ '^[a-z0-9._%+-]+@(gmail\.com|unmsm\.edu\.pe)$'),
   clave varchar(200) not null,
   modelo varchar(10) default 'mlp',
-  "R" integer default 8 check ("R" between 0 and 15),
+  "R" integer default 14 check ("R" between 0 and 15),
   entrenamiento text
 );
 create table if not exists sensores (
