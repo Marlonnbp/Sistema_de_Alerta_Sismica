@@ -80,7 +80,7 @@ const pick=(o,ks)=>{for(const k of ks)if(o&&o[k]!=null)return o[k]};const clamp=
 const proj=(la,lo)=>{const m=Math.log(Math.tan(Math.PI/4+la*Math.PI/360));return{x:MAP.X0+MAP.K*(lo+77.043)-MAP.CX,y:MAP.Y0-MAP.KR*m-MAP.CY}};
 const unproj=(x,y)=>({lat:(2*Math.atan(Math.exp(-(y+MAP.CY-MAP.Y0)/MAP.KR))-Math.PI/2)*180/Math.PI,lon:(x+MAP.CX-MAP.X0)/MAP.K-77.043});
 const hav=(a,b,c,d)=>{const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742*Math.asin(Math.sqrt(x))};
-function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',2600)}
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',6000)}
 const ses=J('geored_sesion'),KEYS=['geored_sesion','geored_red','geored_topologia','geored_ultimo_reporte'];
 if(!(ses&&ses.autenticado)&&!CONFIG.MODO_DEMO)location.replace(CONFIG.RUTA_LOGIN);
 let US=(ses&&ses.usuario)||{nombre:'Ing. C. Mendoza',rol:'ADMIN / REDES CORE',email:'cmendoza@unmsm.edu.pe'};if(typeof US=='string')US={nombre:US};
@@ -206,8 +206,8 @@ $('go').onclick=async()=>{
  const payload={epicentro:{latitud:+S.epi.lat.toFixed(4),longitud:+S.epi.lon.toFixed(4)},magnitud:S.mag,profundidad_km:S.prof,id_sede_central:CENTRAL};
  $('go').disabled=true;chip('Calculando','run');let ev;
  try{if(CONFIG.USAR_BACKEND){const t=(J('geored_sesion')||{}).token,r=await fetch(CONFIG.API_BASE+'/simulacion/ejecutar',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json',...(t?{Authorization:'Bearer '+t}:{})},body:JSON.stringify(payload)});
-   if(r.status==401){sessionStorage.removeItem('geored_sesion');location.href=CONFIG.RUTA_LOGIN;return}if(!r.ok)throw 0;const d=await r.json();ev=d.eventos||d}else ev=simular(payload)}
- catch(e){chip('Error','err');toast('No se pudo ejecutar la simulación');refresh();return}
+   if(r.status==401){sessionStorage.removeItem('geored_sesion');location.href=CONFIG.RUTA_LOGIN;return}if(!r.ok){let m='';try{m=(await r.json()).detail}catch(_){}const x=new Error(typeof m==='string'?m:'');x.http=r.status;throw x}const d=await r.json();ev=d.eventos||d}else ev=simular(payload)}
+ catch(e){const sd=e&&e.http==400&&/Ningún sensor/.test(e.message);chip(sd?'Sin detección':'Error',sd?'run':'err');toast(e&&e.message?e.message:'No se pudo ejecutar la simulación');refresh();return}
  M=procesar(ev);if(!M.rep){const r=ev.find(x=>x.tipo=='reporte');M.rep=r&&r.reporte}try{sessionStorage.setItem('geored_ultimo_reporte',JSON.stringify(M.rep))}catch(e){}
  S.run=true;dibujarBase();
  const K=Math.max(3,(M.Tend-M.Tnet)/45000),A=M.T0/K,B=clamp(M.Tnet*150,3000,10000),C=(M.Tend-M.T0-M.Tnet)/K;
